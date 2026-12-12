@@ -13,11 +13,27 @@
     function visualText(el) {
         const spans = [...el.querySelectorAll('span')];
         if (!spans.length) return el.innerText.trim();
-        const items = spans
-            .map(s => ({ t: s.textContent.trim(), o: parseInt(getComputedStyle(s).order) || 0 }))
-            .filter(s => s.t.length > 0);
-        items.sort((a, b) => a.o - b.o);
-        return items.map(s => s.t).join(' ');
+        const items = [];
+        const seen = new Set();
+        for (const s of spans) {
+            const t = s.textContent.trim();
+            if (!t) continue;
+            const r = s.getBoundingClientRect();
+            if (r.width < 1) continue;
+            const key = Math.round(r.y) + ',' + Math.round(r.x);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            items.push({ t, y: r.y, x: r.x });
+        }
+        items.sort((a, b) => a.y - b.y || a.x - b.x);
+        let result = '', prevY = -999;
+        for (const it of items) {
+            if (it.y - prevY > 5 && result) result += ' ';
+            else if (result && !result.endsWith(' ')) result += ' ';
+            result += it.t;
+            prevY = it.y;
+        }
+        return result.trim();
     }
 
     function getQuestion() {
