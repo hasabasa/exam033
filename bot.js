@@ -37,7 +37,6 @@
 
     function findInDB(q) {
         if (DB_N[q]) return DB_N[q];
-        // partial match
         for (const [dbq, a] of Object.entries(DB_N)) {
             if (dbq.includes(q) || q.includes(dbq)) return a;
         }
@@ -58,14 +57,14 @@
     function goNext() {
         const btns = [...document.querySelectorAll('button')];
         const next = btns.find(b => b.textContent.trim() === 'Next question');
-        if (next) next.click();
+        if (next) next.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     }
 
     function solve() {
         const q = getQuestion();
         if (!q) return show('[!] Question not found');
         const correct = findInDB(q);
-        if (!correct) { stats.miss++; return show('[?] Not in DB (' + stats.miss + ' missed)\n' + q.substring(0, 80)); }
+        if (!correct) { stats.miss++; return show('[?] Not in DB (' + stats.miss + ')\n' + q.substring(0, 80)); }
         const norm = normalize(correct);
         const answers = getAnswers();
         for (const a of answers) {
@@ -73,12 +72,12 @@
                 a.btn.click();
                 stats.ok++;
                 show('[OK] ' + a.letter + ' (' + stats.ok + '/' + (stats.ok + stats.miss + stats.err) + ')\n' + a.text.substring(0, 60));
-                setTimeout(goNext, 300);
+                setTimeout(goNext, 400);
                 return;
             }
         }
         stats.err++;
-        show('[X] No match in options (' + stats.err + ' errors)');
+        show('[X] No match in options');
     }
 
     show('Bot 033 v2 | ' + Object.keys(DB).length + ' Q\nClick to answer | auto-next ON');
