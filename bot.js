@@ -73,7 +73,11 @@
     function goNext() {
         const btns = [...document.querySelectorAll('button')];
         const next = btns.find(b => b.textContent.trim() === 'Next question');
-        if (next) next.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        if (next) {
+            next.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+            next.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+            next.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        }
     }
 
     function solve() {
@@ -88,7 +92,7 @@
                 a.btn.click();
                 stats.ok++;
                 show('[OK] ' + a.letter + ' (' + stats.ok + '/' + (stats.ok + stats.miss + stats.err) + ')\n' + a.text.substring(0, 60));
-                setTimeout(goNext, 400);
+                setTimeout(goNext, 500);
                 return;
             }
         }
