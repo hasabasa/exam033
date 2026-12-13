@@ -39,6 +39,7 @@ function autoStep(){if(!autoMode)return;solve();autoTimer=setTimeout(autoStep,25
 function toggleAuto(){autoMode=!autoMode;if(autoMode)autoStep();else if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}show((autoMode?'AUTO ON':'STOP')+'\n'+statusLine(),autoMode?'#0f0':'#ff0');}
 document.addEventListener('keydown',function(e){if(e.key==='`'||e.key==='~'){e.preventDefault();toggleAuto();}if(e.key==='Escape'){autoMode=false;if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}show('STOP\n'+statusLine(),'#f00');}});
 window._ABOT={solve,toggleAuto,stats,destroy(){autoMode=false;if(autoTimer)clearTimeout(autoTimer);if(panel)panel.remove();panel=null;}};
-show(richCount+' rich + '+letterCount+' letter = '+(richCount+letterCount)+'\nclick here or press ~ to start','#0f0');
+show(richCount+' rich + '+letterCount+' letter = '+(richCount+letterCount)+'\nstarting...','#0f0');
 console.log('Bot loaded. '+(richCount+letterCount)+' questions.');
+toggleAuto();
 })();
