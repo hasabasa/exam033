@@ -17,7 +17,7 @@ window._ABOT_DB = {"sector where 990 level?= °C. elevation the a ft Yo
         return;
     }
 
-    const normalize = s => s.replace(/\t/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+    const normalize = s => s.replace(/\t/g, ' ').replace(/\s+/g, ' ').trim();
 
     const DB = {};
     let richCount = 0, letterCount = 0;
@@ -63,7 +63,7 @@ window._ABOT_DB = {"sector where 990 level?= °C. elevation the a ft Yo
     }
 
     function getAnswers() {
-        const btns = [...document.querySelectorAll('[class*="UnstyledButton-root"]:not([class*="Tabs-tab"]):not([class*="ActionIcon"])')];
+        const btns = [...document.querySelectorAll('[class*="UnstyledButton-root"]:not([class*="Tabs-tab"])')];
         return btns.map(btn => {
             const raw = btn.innerText.trim();
             const m = raw.match(/^([A-D])\n/);
@@ -76,16 +76,7 @@ window._ABOT_DB = {"sector where 990 level?= °C. elevation the a ft Yo
         const nq = normalize(q);
         if (DB[nq]) return DB[nq];
         for (const [dbq, entry] of Object.entries(DB)) {
-            if (nq.length > 20 && dbq.length > 20) {
-                if (dbq.includes(nq) || nq.includes(dbq)) return entry;
-            }
-        }
-        const words = nq.split(' ').filter(w => w.length > 3);
-        if (words.length >= 5) {
-            const prefix = words.slice(0, 5).join(' ');
-            for (const [dbq, entry] of Object.entries(DB)) {
-                if (dbq.includes(prefix)) return entry;
-            }
+            if (dbq.includes(nq) || nq.includes(dbq)) return entry;
         }
         return null;
     }
@@ -230,7 +221,6 @@ window._ABOT_DB = {"sector where 990 level?= °C. elevation the a ft Yo
         }
     };
 
-    show('🛩 Aviation Bot\n' + richCount + ' rich + ' + letterCount + ' letter = ' + (richCount + letterCount) + ' Q\nAutostart in 2s...', '#0f0');
+    show('🛩 Aviation Bot\n' + richCount + ' rich + ' + letterCount + ' letter = ' + (richCount + letterCount) + ' Q\nClick panel or press ` for auto', '#0f0');
     console.log('Aviation Bot loaded. ' + (richCount + letterCount) + ' questions.');
-    setTimeout(toggleAuto, 2000);
 })();
