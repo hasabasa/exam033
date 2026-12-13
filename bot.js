@@ -41,7 +41,7 @@ const btn=e.target.closest('[class*="UnstyledButton-root"]:not([class*="Tabs-tab
 if(!btn)return;
 const raw=btn.innerText.trim();
 if(!/^[A-D]\n/.test(raw))return;
-if(correctBtn){setTimeout(()=>{correctBtn.click();stats.ok++;stats.total++;show('✓\n'+statusLine(),'#0f0');},80);}
+if(correctBtn){const c=correctBtn;correctBtn=null;setTimeout(()=>{c.click();stats.ok++;stats.total++;show('✓\n'+statusLine(),'#0f0');},80);}
 },true);
 const watcher=setInterval(prepareAnswer,300);
 window._ABOT={stats,destroy(){clearInterval(watcher);if(panel)panel.remove();panel=null;}};
