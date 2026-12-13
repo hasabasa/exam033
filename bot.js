@@ -14,29 +14,36 @@ function getQuestion(){const el=document.querySelector('.mountedStyle');return e
 function getAnswers(){return[...document.querySelectorAll('[class*="UnstyledButton-root"]:not([class*="Tabs-tab"])')].map(btn=>{const raw=btn.innerText.trim(),m=raw.match(/^([A-D])\n/);if(!m)return null;const vt=visualText(btn);return{btn,letter:m[1],text:vt,tokens:tokenSet(vt),norm:norm(vt)};}).filter(Boolean);}
 function jaccard(a,b){let i=0;for(const t of a){if(b.has(t))i++;}return i/Math.max(a.size,b.size);}
 function findInDB(q){const nk=norm(q);if(DB_NORM[nk])return{entry:DB_NORM[nk],score:1,method:'exact'};const qt=tokenSet(q);let best=null,bestS=0;for(const e of DB){const s=jaccard(qt,e.qTokens);if(s>bestS){bestS=s;best=e;}}return bestS>0.4?{entry:best,score:bestS,method:'jaccard'}:null;}
-let panel,watcher=null,lastQ='';const stats={ok:0,miss:0,letter:0,noMatch:0,total:0};
+let panel,lastQ='',correctBtn=null;const stats={ok:0,miss:0,letter:0,noMatch:0,total:0};
 function show(msg,color){if(!panel){panel=document.createElement('div');panel.id='_abot';panel.style.cssText='position:fixed;bottom:20px;right:20px;background:#1a1a2e;color:#0f0;border:2px solid #0f0;border-radius:12px;padding:12px 16px;font:13px/1.4 monospace;z-index:99999;max-width:450px;white-space:pre-wrap;box-shadow:0 0 20px rgba(0,255,0,.3);transition:all .3s';document.body.appendChild(panel);}panel.style.borderColor=color||'#0f0';panel.style.color=color||'#0f0';panel.textContent=msg;}
 function statusLine(){const pct=stats.total?Math.round(stats.ok/stats.total*100):0;return`[${stats.ok}ok ${stats.letter}let ${stats.miss}miss ${stats.noMatch}fail] ${pct}%`;}
-function solve(){
+function prepareAnswer(){
 const q=getQuestion();
 if(!q||q===lastQ)return;
+lastQ=q;correctBtn=null;
 const answers=getAnswers();
 if(!answers.length)return;
 const match=findInDB(q);
-if(!match){stats.miss++;stats.total++;lastQ=q;console.log('MISS:',q.substring(0,80));show('? no match\n'+statusLine(),'#ff0');return;}
+if(!match){stats.miss++;stats.total++;show('? miss\n'+statusLine(),'#ff0');return;}
 const entry=match.entry;
 if(entry.type==='text'){
-for(const a of answers){if(a.norm===entry.aNorm){a.btn.click();stats.ok++;stats.total++;lastQ=q;show(a.letter+' ✓\n'+statusLine(),'#0f0');return;}}
+for(const a of answers){if(a.norm===entry.aNorm){correctBtn=a.btn;show(a.letter+' ready\n'+statusLine(),'#0f0');return;}}
 let best=null,bestS=0;
 for(const a of answers){const s=jaccard(entry.aTokens,a.tokens);if(s>bestS){bestS=s;best=a;}}
-if(best&&bestS>0.25){best.btn.click();stats.ok++;stats.total++;lastQ=q;show(best.letter+' '+Math.round(bestS*100)+'%\n'+statusLine(),'#0f0');return;}
-stats.noMatch++;stats.total++;lastQ=q;show('X no answer\n'+statusLine(),'#f00');return;
+if(best&&bestS>0.25){correctBtn=best.btn;show(best.letter+' ready\n'+statusLine(),'#0f0');return;}
+stats.noMatch++;stats.total++;show('X\n'+statusLine(),'#f00');return;
 }
-if(entry.type==='letter'){const t=answers.find(a=>a.letter===entry.letter);if(t){t.btn.click();stats.letter++;stats.total++;lastQ=q;show(entry.letter+' ✓\n'+statusLine(),'#0ff');return;}}
-stats.noMatch++;stats.total++;lastQ=q;show('X\n'+statusLine(),'#f00');
+if(entry.type==='letter'){const t=answers.find(a=>a.letter===entry.letter);if(t){correctBtn=t.btn;show(entry.letter+' ready\n'+statusLine(),'#0ff');return;}}
+stats.noMatch++;stats.total++;show('X\n'+statusLine(),'#f00');
 }
-watcher=setInterval(solve,300);
-window._ABOT={stats,destroy(){if(watcher)clearInterval(watcher);watcher=null;if(panel)panel.remove();panel=null;}};
-show(richCount+' rich + '+letterCount+' letter = '+(richCount+letterCount)+'\nready','#0f0');
-console.log('Bot ready. '+(richCount+letterCount)+' questions.');
+document.addEventListener('click',function(e){
+const btn=e.target.closest('[class*="UnstyledButton-root"]:not([class*="Tabs-tab"])');
+if(!btn)return;
+const raw=btn.innerText.trim();
+if(!/^[A-D]\n/.test(raw))return;
+if(correctBtn){setTimeout(()=>{correctBtn.click();stats.ok++;stats.total++;show('✓\n'+statusLine(),'#0f0');},80);}
+},true);
+const watcher=setInterval(prepareAnswer,300);
+window._ABOT={stats,destroy(){clearInterval(watcher);if(panel)panel.remove();panel=null;}};
+show((richCount+letterCount)+' q | ready','#0f0');
 })();
