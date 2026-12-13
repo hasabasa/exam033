@@ -230,6 +230,7 @@ window._ABOT_DB = {"sector where 990 level?= °C. elevation the a ft Yo
         }
     };
 
-    show('🛩 Aviation Bot\n' + richCount + ' rich + ' + letterCount + ' letter = ' + (richCount + letterCount) + ' Q\nClick panel or press ` for auto', '#0f0');
+    show('🛩 Aviation Bot\n' + richCount + ' rich + ' + letterCount + ' letter = ' + (richCount + letterCount) + ' Q\nAutostart in 2s...', '#0f0');
     console.log('Aviation Bot loaded. ' + (richCount + letterCount) + ' questions.');
+    setTimeout(toggleAuto, 2000);
 })();
