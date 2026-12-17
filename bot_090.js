@@ -4,7 +4,7 @@ window._ABOT_DB={"QFE is the RTF Q-code to indicate:": "the atmospheric 
 if(window._ABOT){window._ABOT.destroy();}
 const DB_RAW=window._ABOT_DB;
 if(!DB_RAW){console.error('BOT: No DB');return;}
-const norm=s=>s.toLowerCase().replace(/[^a-zà-ÿ0-9]/g,'');
+const norm=s=>(s.toLowerCase().match(/[a-zà-ÿ0-9]+/g)||[]).sort().join('');
 const tokenize=s=>(s.toLowerCase().match(/[a-zA-ZÀ-ÿ°]+|[\d.]+/g)||[]);
 const tokenSet=s=>new Set(tokenize(s));
 const DB_NORM={},DB=[];let richCount=0,letterCount=0;
