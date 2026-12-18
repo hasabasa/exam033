@@ -38,9 +38,7 @@ const dbNorm=norm(dbAnswers[i]);const dbTokens=tokenSet(dbAnswers[i]);
 let bestA=null,bestS=0;
 for(const a of answers){
 if(used.has(a.letter))continue;
-const s1=a.norm===dbNorm?1:0;
-const s2=jaccard(dbTokens,a.tokens);
-const s=Math.max(s1,s2);
+const s=Math.max(a.norm===dbNorm?1:0,jaccard(dbTokens,a.tokens));
 if(s>bestS){bestS=s;bestA=a;}
 }
 if(bestA){mapping[i]={answer:bestA,score:bestS};used.add(bestA.letter);}
@@ -50,29 +48,45 @@ return null;
 }
 return null;
 }
-let lastQ='',correctBtn=null,corrected=false,botClicking=false;const stats={ok:0,miss:0,noMatch:0,total:0};
-function prepareQuestion(){
-const q=getQuestion();if(!q||q===lastQ)return;
-lastQ=q;corrected=false;correctBtn=null;
-const btns=getAnswerBtns();if(!btns.length)return;
-const answers=btns.map(parseBtn).filter(Boolean);
-if(!answers.length)return;
-const match=findInDB(q);
-if(!match){stats.miss++;stats.total++;corrected=true;return;}
-correctBtn=findCorrectBtn(match.entry,answers);
-if(!correctBtn){stats.noMatch++;stats.total++;corrected=true;}
+function userSelected(btns){const cls={};for(const b of btns){cls[b.className]=(cls[b.className]||0)+1;}let mainCls=null,mx=0;for(const[c,n]of Object.entries(cls)){if(n>mx){mx=n;mainCls=c;}}for(const b of btns){if(b.className!==mainCls)return b;}return null;}
+let lastQ='',correctBtn=null,corrected=false,botClicking=false,userClicked=false;
+const stats={ok:0,miss:0,noMatch:0,total:0};
+function doCorrect(){
+if(corrected||!correctBtn)return;
+corrected=true;
+botClicking=true;
+correctBtn.click();
+stats.ok++;stats.total++;
+setTimeout(()=>{botClicking=false;},100);
 }
 document.addEventListener('click',function(e){
 if(botClicking)return;
 const btn=e.target.closest('[class*="UnstyledButton-root"]:not([class*="Tabs-tab"])');
 if(!btn||!/^[A-D]\n/.test(btn.innerText.trim()))return;
-if(corrected||!correctBtn)return;
-corrected=true;
-if(btn===correctBtn){stats.ok++;stats.total++;return;}
-botClicking=true;
-setTimeout(()=>{correctBtn.click();stats.ok++;stats.total++;botClicking=false;},50);
+userClicked=true;
+if(correctBtn&&!corrected){
+if(btn===correctBtn){corrected=true;stats.ok++;stats.total++;return;}
+doCorrect();
+}
 },true);
-const watcher=setInterval(prepareQuestion,300);
+function poll(){
+const q=getQuestion();if(!q)return;
+const btns=getAnswerBtns();if(!btns.length)return;
+if(q!==lastQ){
+lastQ=q;corrected=false;correctBtn=null;userClicked=false;
+const answers=btns.map(parseBtn).filter(Boolean);
+if(!answers.length)return;
+const match=findInDB(q);
+if(!match){stats.miss++;stats.total++;corrected=true;return;}
+correctBtn=findCorrectBtn(match.entry,answers);
+if(!correctBtn){stats.noMatch++;stats.total++;corrected=true;return;}
+}
+if(corrected||!correctBtn)return;
+if(userClicked){doCorrect();return;}
+const sel=userSelected(btns);
+if(sel){userClicked=true;if(sel===correctBtn){corrected=true;stats.ok++;stats.total++;return;}doCorrect();}
+}
+const watcher=setInterval(poll,150);
 window._ABOT={stats,destroy(){clearInterval(watcher);}};
-console.log('Bot ready. '+richCount+' rich + '+multiCount+' multi = '+(richCount+multiCount)+' questions.');
+console.log('Bot ready. '+richCount+' rich + '+multiCount+' multi = '+(richCount+multiCount));
 })();
