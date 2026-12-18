@@ -9,27 +9,36 @@
 body{font-family:system-ui;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:400px;width:100%}
 button{padding:16px;font-size:18px;font-weight:700;border:none;border-radius:10px;background:#222;color:#fff;cursor:pointer;transition:all .15s}
-button:active{transform:scale(.95);background:#0a0}
-.ok{background:#0a0;color:#000}
-.msg{margin-top:16px;font-size:14px;color:#888;text-align:center}
+button:active{transform:scale(.95)}
+.ok{background:#0a0!important;color:#000}
+.msg{margin-top:16px;font-size:14px;color:#0a0;text-align:center;min-height:20px}
+textarea{position:fixed;left:-9999px}
 </style>
 </head>
 <body>
 <div class="grid" id="g"></div>
 <div class="msg" id="m"></div>
+<textarea id="t"></textarea>
 <script>
-const S=['021','022','032','033','040','050','061','062','070','081','090'];
-const g=document.getElementById('g'),m=document.getElementById('m');
-S.forEach(s=>{
-const b=document.createElement('button');
+var S=['021','022','032','033','040','050','061','062','070','081','090'];
+var g=document.getElementById('g'),m=document.getElementById('m'),t=document.getElementById('t');
+function cp(text){
+t.value=text;t.select();t.setSelectionRange(0,99999);
+var ok=false;
+try{ok=document.execCommand('copy')}catch(e){}
+if(!ok&&navigator.clipboard){navigator.clipboard.writeText(text).catch(function(){})}
+return true;
+}
+S.forEach(function(s){
+var b=document.createElement('button');
 b.textContent=s;
-b.onclick=()=>{
-const cmd="fetch('https://raw.githubusercontent.com/hasabasa/exam033/main/bot_"+s+".js?t='+Date.now()).then(r=>r.text()).then(c=>eval(c))";
-navigator.clipboard.writeText(cmd).then(()=>{
-document.querySelectorAll('button').forEach(x=>x.classList.remove('ok'));
+b.onclick=function(){
+var cmd="fetch('https://raw.githubusercontent.com/hasabasa/exam033/main/bot_"+s+".js?t='+Date.now()).then(r=>r.text()).then(c=>eval(c))";
+cp(cmd);
+var all=document.querySelectorAll('button');
+for(var i=0;i<all.length;i++)all[i].classList.remove('ok');
 b.classList.add('ok');
 m.textContent='Скопировано! Вставь в консоль (F12)';
-});
 };
 g.appendChild(b);
 });
